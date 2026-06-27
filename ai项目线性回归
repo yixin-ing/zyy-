@@ -1,0 +1,57 @@
+# 线性回归（scikit-learn 示例）
+# 依赖: scikit-learn, numpy, matplotlib
+# 运行: pip install scikit-learn numpy matplotlib
+#      python linear_regression_sklearn.py
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.preprocessing import PolynomialFeatures
+
+def create_synthetic_data(n_samples=200, noise=5.0, random_state=42):
+    rng = np.random.RandomState(random_state)
+    X = 2 * rng.rand(n_samples, 1)
+    true_coef = np.array([3.5])
+    true_intercept = 4.0
+    y = true_intercept + X.dot(true_coef) + noise * rng.randn(n_samples, 1)
+    return X, y.ravel()
+
+def main():
+    X, y = create_synthetic_data()
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=0)
+
+    # 普通线性回归
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+
+    print("截距:", model.intercept_)
+    print("系数:", model.coef_)
+    print("MSE:", mean_squared_error(y_test, y_pred))
+    print("R2:", r2_score(y_test, y_pred))
+
+    # 可视化
+    plt.scatter(X_test, y_test, color='blue', label='真实值')
+    X_line = np.linspace(X.min(), X.max(), 100).reshape(-1, 1)
+    y_line = model.predict(X_line)
+    plt.plot(X_line, y_line, color='red', label='线性回归预测')
+    plt.xlabel("X")
+    plt.ylabel("y")
+    plt.legend()
+    plt.title("scikit-learn 线性回归")
+    plt.show()
+
+    # 如果想做多项式回归（例如二次），可以使用 PolynomialFeatures：
+    poly = PolynomialFeatures(degree=2, include_bias=False)
+    X_poly = poly.fit_transform(X)
+    X_train_p, X_test_p, y_train_p, y_test_p = train_test_split(X_poly, y, test_size=0.2, random_state=0)
+    model_poly = LinearRegression()
+    model_poly.fit(X_train_p, y_train_p)
+    y_poly_pred = model_poly.predict(X_test_p)
+    print("多项式回归 (degree=2) MSE:", mean_squared_error(y_test_p, y_poly_pred))
+    print("多项式回归 (degree=2) R2:", r2_score(y_test_p, y_poly_pred))
+
+if __name__ == "__main__":
+    main()
